@@ -1,16 +1,16 @@
 import {describe, expect, it} from 'vitest';
 import {recordingFilename, supportedRecordingTypes, recordingQuality} from './videoRecorder';
 
-const mp4 = 'video/mp4;codecs=avc1.42E01E,mp4a.40.2';
+const mp4 = 'video/mp4;codecs=avc1,mp4a.40.2';
 const webm = 'video/webm;codecs=vp9,opus';
 
 describe('video recording format selection', () => {
-  it('prefers MP4 and keeps WebM as a fallback', () => {
+  it('prefers MP4 with explicit AAC audio and keeps WebM as a fallback', () => {
     expect(supportedRecordingTypes(() => true)).toEqual([
       mp4,
-      'video/mp4',
       webm,
       'video/webm',
+      'video/mp4',
     ]);
   });
 
@@ -19,6 +19,15 @@ describe('video recording format selection', () => {
       webm,
       'video/webm',
     ]);
+  });
+
+  it('never chooses a bare video/mp4 ahead of explicit AAC MP4 or WebM', () => {
+    const all = supportedRecordingTypes(() => true);
+    expect(all[0]).toBe('video/mp4;codecs=avc1,mp4a.40.2');
+    expect(all.indexOf('video/mp4')).toBeGreaterThan(all.indexOf('video/webm;codecs=vp9,opus'));
+    expect(all.indexOf('video/mp4')).toBeGreaterThan(all.indexOf('video/webm'));
+    // Generic MP4 is only a last resort when WebM is unavailable (e.g. Safari).
+    expect(supportedRecordingTypes(type => type === 'video/mp4')).toEqual(['video/mp4']);
   });
 
   it('reports no recording option when the browser supports neither format', () => {
