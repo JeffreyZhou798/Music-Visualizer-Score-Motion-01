@@ -4,11 +4,14 @@ import {createCanvasCapture,captureDrawnFrame} from './canvasCapture';
 export type RecordingState = 'idle' | 'preparing' | 'recording' | 'finalizing' | 'downloaded' | 'canceled' | 'error';
 export type RecorderCallbacks = {onState: (state: RecordingState, message?: string) => void};
 
+// Explicit AAC inside MP4 is required: a bare `video/mp4` can make Chrome
+// pick Opus (or VP9+Opus) inside MP4, which Windows Media Player / many editors
+// cannot play as audio (the track exists but playback is silent).
 const MIME_TYPES = [
-  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-  'video/mp4',
+  'video/mp4;codecs=avc1,mp4a.40.2',
   'video/webm;codecs=vp9,opus',
   'video/webm',
+  'video/mp4',
 ];
 
 export function supportedRecordingTypes(isTypeSupported: (mimeType: string) => boolean, transparent = false) {
@@ -35,12 +38,9 @@ export function beginVideoRecording(canvas: HTMLCanvasElement, audio: MediaStrea
   const audioTracks = audio.getAudioTracks();
   if (!audioTracks.length) throw new Error('录制音轨尚未准备好，请先点击播放后再试。');
   const quality = recordingQuality(requestedFps, canvas.width, canvas.height);
-  // Let the browser negotiate an AVC level for 4K and high frame rates.
-  const supported = supportedRecordingTypes(type => MediaRecorder.isTypeSupported(type), transparent)
-    .filter(type => (quality.fps === 30 && canvas.width <= 1920 && canvas.height <= 1080) || !type.includes('avc1.42E01E'));
-  // Keep AAC audio while allowing the browser to select a suitable AVC level for 4K.
-  const adaptiveMp4 = 'video/mp4;codecs=avc1,mp4a.40.2';
-  if (!transparent && (canvas.width > 1920 || canvas.height > 1080) && MediaRecorder.isTypeSupported(adaptiveMp4)) supported.unshift(adaptiveMp4);
+  // Always prefer H.264 + AAC in MP4. `avc1` lets the browser negotiate the
+  // right AVC level for 1080p / 4K and 30–120 fps; it never downgrades to Opus.
+  const supported = supportedRecordingTypes(type => MediaRecorder.isTypeSupported(type), transparent);
   if (!supported.length) throw new Error(transparent ? '当前浏览器不支持透明 WebM 录制，请使用新版 Chrome，或切换绿幕后录制。' : '当前浏览器没有可用的 MP4 或 WebM 录制格式。');
   const capture = createCanvasCapture(canvas,quality.fps,drawnFrames);
   const video = capture.stream;
