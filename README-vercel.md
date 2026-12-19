@@ -14,7 +14,7 @@
 
 ```bash
 npm install        # 仅新增 @vercel/sandbox，删除 puppeteer-core
-npm run build      # tsc -b && vite build
+npm run build      # 合并 soundfont-parts/ 音源分片，再 tsc -b && vite build
 npm test -- --run  # Vitest（src 与 server 纯函数 / 处理器）
 npm run test:server # node --test（Sandbox 作业服务状态机）
 npm run preview    # 本地预览 dist（没有 /api，ProRes 会显示不可用原因，WebM 正常）
@@ -24,6 +24,14 @@ npm run dev        # Vite 开发服务器（同上，无 /api）
 > 维护提示：`server/sandbox/server.mjs` 是沙箱作业服务的源码；`server/sandboxSource.ts` 是为 Vercel 函数打包自动生成的内嵌副本。修改 `server.mjs` 后必须在本地同步生成副本（动画乐谱项目下执行 `node 记录日志脚本程序/脚本/同步沙箱脚本源码.mjs`，或手工同步两份），否则 `server/sandboxSource.test.ts` 会失败。
 
 本地 `vite preview` / `vite dev` 不提供 `/api/mov/*` 函数，页面会把 ProRes 置灰并显示“无法读取云端转码配置”；这属于预期行为。云端 ProRes 只能在部署到 Vercel 并配置环境变量后验证。
+
+### 采样音源分片（GitHub 网页上传友好）
+
+`public/soundfonts/MS-Basic.sf3` 为 51,278,610 字节（约 48.9 MiB），超过 **GitHub 网页拖拽上传的 25 MiB 单文件上限**。因此仓库改为保存 4 个分片（`soundfont-parts/MS-Basic.sf3.part1`–`part4`，前三个各 16 MiB，第四个约 0.9 MiB，均低于 25 MB），并附 `scripts/assemble-soundfont.mjs`：
+
+- `npm run build`、`npm run dev` 与 Vercel 构建都会先运行该脚本，把 4 个分片按顺序合并成 `public/soundfonts/MS-Basic.sf3`，并校验总字节数 **51,278,610** 与 SHA-256 `5ea2375e8bd7d8e71def1036978c1621e85b66934169b6a2744b27b9b3c2d99c`；校验失败会直接让构建失败并提示缺失/损坏的分片；
+- `public/soundfonts/MS-Basic.sf3` 已写入 `.gitignore`，**不要通过网页上传它**；如果本地跑过构建，可先用 `npm run setup:soundfont` 验证，或在手动上传前删除/跳过 `public/soundfonts/MS-Basic.sf3`；
+- 本地没有 Git、只会在 GitHub 网页拖拽上传时：分别上传 `soundfont-parts/`（4 个分片）、`scripts/assemble-soundfont.mjs`，以及更新后的 `package.json`、`.gitignore`、`README-vercel.md`；不要上传 `node_modules/`、`dist/`、`tsconfig.tsbuildinfo` 和生成的 `MS-Basic.sf3`。
 
 ## 环境变量（Vercel 项目设置）
 
@@ -67,7 +75,9 @@ server/sandbox/server.test.mjs    node:test（注入假 spawn）
 src/transparentExport.ts          能力计划、上传状态机、ProRes 转换
 src/recordingLimits.ts            录制前预检
 src/App.tsx / videoRecorder.ts / types.ts / ensembleAudio.ts / styles.css  已按方案改造
-public/                           soundfonts / backgrounds / notices / examples（试用素材）
+public/                           soundfonts（LICENSE/README；MS-Basic.sf3 由分片生成）/ backgrounds / notices / examples
+soundfont-parts/                  MS-Basic.sf3 的 4 个分片（每个 <25 MB，适配 GitHub 网页上传）
+scripts/assemble-soundfont.mjs    合并并校验音源分片（build/dev 自动执行）
 docs/                             在线版使用说明（不进构建）
 ```
 
