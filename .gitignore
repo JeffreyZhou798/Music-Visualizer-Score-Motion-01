@@ -1,3 +1,5 @@
+# Generated from soundfont-parts/ by scripts/assemble-soundfont.mjs; do not upload via GitHub web (>25 MiB)
+/public/soundfonts/MS-Basic.sf3
 node_modules/
 dist/
 .vercel/
