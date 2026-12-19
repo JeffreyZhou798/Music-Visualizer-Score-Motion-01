@@ -1,0 +1,64 @@
+/* UI Moments originals, adapted for the workbench. MIT notices in public/notices. */
+.fluent-collapse { overflow: hidden; }
+.app-shell .fluent-group .group-title-toggle { border-radius: 6px; }
+.app-shell .fluent-group .group-chevron { transition: transform 200ms cubic-bezier(.8,0,.2,1); }
+.motion-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip-path: inset(50%); white-space: nowrap; border: 0 !important; }
+
+.app-shell .ink-control { cursor: default; gap: 8px; }
+.app-shell .inspector .ink-switch { position: relative; flex: none; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: var(--border-default); overflow: hidden; isolation: isolate; transform: none; }
+.app-shell .inspector .ink-switch:hover:not(:disabled) { background: var(--border-default); }
+.app-shell .inspector .ink-switch:active:not(:disabled) { transform: none; }
+.ink-fill { position: absolute; inset: 0; background: var(--text-primary); clip-path: circle(0 at 12px 50%); pointer-events: none; }
+.ink-switch[aria-checked="true"] .ink-fill { clip-path: circle(40px at 30px 50%); }
+.ink-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg-surface); box-shadow: 0 1px 3px #0002; transition: translate 520ms cubic-bezier(.3,1.45,.5,1); pointer-events: none; }
+.ink-switch[aria-checked="true"] .ink-knob { translate: 18px 0; }
+.ink-knob::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--border-default); transition: background 200ms ease; }
+.ink-switch[aria-checked="true"] .ink-knob::after { background: var(--text-primary); }
+.ink-splash i { position: absolute; left: 12px; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: var(--bg-surface); opacity: 0; pointer-events: none; }
+.ink-switch:disabled { opacity: .4; }
+
+/* Keep the slider usable at narrow inspector widths; fine adjustment has its own row. */
+.app-shell .inspector .motion-slider.slider-control { grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; padding: 3px 0 7px; }
+.app-shell .inspector .motion-slider .slider-label { grid-column: 1; grid-row: 1; }
+.app-shell .inspector .motion-slider > input[type="range"] { grid-column: 1 / -1; grid-row: 2; margin: 7px 0 3px; }
+.odometer { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 3px; padding: 2px; border-radius: 15px; background: var(--bg-elevated); }
+.app-shell .inspector .odometer-step { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 16px/1 var(--font-sans); touch-action: none; user-select: none; }
+.app-shell .inspector .odometer-step:hover:not(:disabled) { background: var(--bg-card-hover); }
+.app-shell .inspector .odometer-step:active:not(:disabled) { background: var(--text-primary); color: var(--bg-surface); transform: scale(.86); }
+.odometer-value { display: inline-flex; justify-content: center; align-items: center; min-width: 48px; height: 22px; font: 12px/22px var(--font-mono); font-variant-numeric: tabular-nums; }
+.odometer-reel { display: inline-block; position: relative; width: .65em; height: 22px; overflow: hidden; }
+.odometer-strip { display: block; }
+.odometer-strip > span { display: block; height: 22px; line-height: 22px; text-align: center; }
+
+.voice-color-picker { min-width: 0; }
+.app-shell .inspector .voice-color-trigger { display: flex; align-items: center; gap: 9px; width: 100%; padding: 5px; border: 1px solid var(--border-subtle); border-radius: 6px; font-size: 12px; }
+.voice-color-trigger > span:first-child { width: 27px; height: 27px; border-radius: 5px; box-shadow: inset 0 0 0 1px #0002; transition: background 250ms ease; }
+.voice-color-panel { display: grid; gap: 12px; padding: 12px 2px 2px; animation: ui-panel-in 250ms var(--ui-settle) both; }
+.color-mode-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border-subtle); border-radius: 6px; }
+.app-shell .inspector .color-mode-tabs button { flex: 1; min-height: 29px; font-size: 12px; border-radius: 4px; }
+.app-shell .inspector .color-mode-tabs button[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-surface); }
+.hue-orbit { position: relative; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; cursor: grab; touch-action: none; }
+.hue-orbit:active { cursor: grabbing; }
+.hue-orbit i { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; transform: rotate(var(--h)) translateY(-62px) scale(var(--s,1)); transition: transform 350ms cubic-bezier(.3,1.45,.5,1), box-shadow 300ms, background 250ms; pointer-events: none; }
+.hue-orbit i[data-on] { --s: 1.45; box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 4.5px currentColor; }
+.hue-core { position: absolute; inset: 40px; border-radius: 50%; transition: background 250ms, box-shadow 250ms; pointer-events: none; }
+.precise-color { display: grid; gap: 12px; }
+.color-area { position: relative; height: 130px; border-radius: 5px; background: linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),var(--hue-color); touch-action: none; cursor: crosshair; }
+.color-area-thumb { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; translate: -50% -50%; box-shadow: 0 0 0 1px #0008,0 1px 4px #0005; pointer-events: none; }
+.color-area:focus-within { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+.color-hue-slider { appearance: none; width: 100%; height: 12px; margin: 0; border-radius: 6px; background: linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); }
+.color-hue-slider::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border: 2px solid #fff; border-radius: 50%; background: var(--hue-color); box-shadow: 0 0 0 1px #0008; cursor: ew-resize; }
+.color-hue-slider::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--hue-color); box-shadow: 0 0 0 1px #0008; cursor: ew-resize; }
+.color-hex-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-tertiary); }
+.color-hex-row input { width: 100%; min-width: 0; height: 30px; padding: 4px 8px; border: 1px solid var(--border-default); border-radius: 4px; background: var(--bg-surface); font: 12px var(--font-mono); }
+.color-hex-row input[aria-invalid="true"] { border-color: var(--accent-red); }
+.voice-color-panel small { color: var(--accent-red); font-size: 11px; }
+.hue-orbit[aria-disabled="true"], .voice-color-picker:has(button:disabled) { opacity: .5; }
+.app-shell .inspector .voice-color-trigger:focus-visible, .hue-orbit:focus-visible, .ink-switch:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+
+.app-shell.is-performance-active .voice-color-panel { animation: none; }
+.app-shell.is-performance-active .ink-knob, .app-shell.is-performance-active .hue-orbit i, .app-shell.is-performance-active .hue-core { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .fluent-group .group-chevron, .app-shell .ink-knob, .app-shell .hue-orbit i, .app-shell .hue-core, .app-shell .voice-color-trigger > span { transition: none; }
+  .app-shell .voice-color-panel { animation: none; }
+}
